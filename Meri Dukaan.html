@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ur-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meri Dukaan</title>
+<style>
+:root{--bg:#f1f5f3;--surface:#fff;--ink:#12302a;--muted:#5d726b;--line:#d5e0db;--accent:#e9a100;--accent-ink:#2a1d00;--wa:#16a34a;--wa-ink:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1b18;--surface:#182925;--ink:#e8f2ee;--muted:#9bb2aa;--line:#2a403a;--accent:#f2b51f;--accent-ink:#2a1d00;--wa:#22c55e;--wa-ink:#04210f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1b18;--surface:#182925;--ink:#e8f2ee;--muted:#9bb2aa;--line:#2a403a;--accent:#f2b51f;--accent-ink:#2a1d00;--wa:#22c55e;--wa-ink:#04210f;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
+header{padding:20px 16px 12px;max-width:760px;margin:0 auto}
+h1{font:800 1.9rem/1.1 Georgia,"Times New Roman",serif;margin:0 0 4px;letter-spacing:-.01em}
+.sub{margin:0;color:var(--muted)}
+.bar{max-width:760px;margin:0 auto;padding:0 16px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{max-width:760px;margin:0 auto;padding:8px 16px;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.emo{font-size:2.6rem;line-height:1.1}
+.nm{font-weight:650}
+.un{color:var(--muted);font-size:.85rem}
+.pr{font-weight:800;font-size:1.1rem;margin-top:2px}
+.add{margin-top:auto;border:0;border-radius:10px;padding:10px;font:inherit;font-weight:700;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.qty{display:flex;align-items:center;justify-content:space-between;margin-top:auto;border:1.5px solid var(--line);border-radius:10px}
+.qty button{width:42px;height:40px;border:0;background:none;color:var(--ink);font-size:1.3rem;cursor:pointer}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:32px 0}
+.cartbtn{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:728px;margin:0 auto;display:flex;justify-content:space-between;border:0;border-radius:14px;padding:15px 18px;font:inherit;font-weight:800;background:var(--ink);color:var(--bg);cursor:pointer}
+.cartbtn[hidden],.sheet[hidden]{display:none}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.panel{background:var(--bg);width:100%;max-width:760px;max-height:92%;overflow-y:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.ph{display:flex;justify-content:space-between;align-items:center}
+.ph h2{margin:0;font-size:1.25rem}
+.x{border:0;background:none;color:var(--ink);font-size:1.6rem;cursor:pointer;padding:4px 8px}
+.line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.line .t{flex:1}
+.line .qty{width:112px;margin:0}
+.tot{display:flex;justify-content:space-between;font-weight:800;font-size:1.15rem;padding:14px 0}
+label{display:block;font-weight:600;margin:10px 0 4px}
+.send{width:100%;margin-top:14px;border:0;border-radius:12px;padding:15px;font:inherit;font-weight:800;background:var(--wa);color:var(--wa-ink);cursor:pointer}
+.err{color:#c2410c;margin:8px 0 0;min-height:1.2em}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="sn"></h1>
+  <p class="sub">Taaza cheezein chunein, cart banayein, order WhatsApp par bhej dein.</p>
+</header>
+<div class="bar">
+  <input id="q" type="search" placeholder="Cheez dhoondein" aria-label="Cheez dhoondein">
+  <div class="chips" id="chips"></div>
+</div>
+<main class="grid" id="grid"></main>
+<button class="cartbtn" id="cb" hidden><span id="cc"></span><span id="ct"></span></button>
+
+<div class="sheet" id="sh" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-label="Aap ka cart">
+    <div class="ph"><h2>Aap ka cart</h2><button class="x" id="cl" aria-label="Band karein">&times;</button></div>
+    <div id="lines"></div>
+    <div class="tot"><span>Total</span><span id="tt"></span></div>
+    <label for="nm">Aap ka naam</label><input id="nm" autocomplete="name">
+    <label for="ad">Address</label><textarea id="ad" rows="2" autocomplete="street-address"></textarea>
+    <p class="err" id="er" role="alert"></p>
+    <button class="send" id="sd">WhatsApp par order bhejein</button>
+  </div>
+</div>
+
+<script>
+// ---- Yahan apni dukaan ki maloomat badlein ----
+var STORE_NAME = "Donut Shonut";
+var WA_NUMBER = "923405697591"; // country code ke saath, + ke baghair
+var PRODUCTS = [
+  {id:1,n:"Chocolate Pastry",u:"1 piece",p:150,c:"Pastry",e:"🍰"},
+  {id:2,n:"Red Velvet Pastry",u:"1 piece",p:150,c:"Pastry",e:"🍰"},
+  {id:3,n:"Creamal Pastry",u:"1 piece",p:150,c:"Pastry",e:"🍰"},
+  {id:4,n:"Chocolate Sundae",u:"1 cup",p:200,c:"Sundae",e:"🍨"},
+  {id:5,n:"Red Velvet Sundae",u:"1 cup",p:200,c:"Sundae",e:"🍨"},
+  {id:6,n:"Creamal Sundae",u:"1 cup",p:200,c:"Sundae",e:"🍨"},
+  {id:7,n:"3 Milk",u:"1 cup",p:200,c:"Sundae",e:"🥛"},
+  {id:8,n:"3 Milk Large",u:"1 large cup",p:300,c:"Sundae",e:"🥛"},
+  {id:9,n:"Hole Donut",u:"1 piece",p:100,c:"Donut",e:"🍩"},
+  {id:10,n:"Fill Chocolate Donut",u:"1 piece",p:150,c:"Donut",e:"🍩"},
+  {id:11,n:"Fill Creamal Donut",u:"1 piece",p:150,c:"Donut",e:"🍩"},
+  {id:12,n:"Mini Cake",u:"1 cake",p:500,c:"Cake",e:"🎂"},
+  {id:13,n:"1 Pound Cake",u:"1 pound",p:1000,c:"Cake",e:"🎂"},
+  {id:14,n:"Cake Piece",u:"1 piece",p:200,c:"Cake",e:"🎂"},
+  {id:15,n:"Dream Cake",u:"1 cake",p:500,c:"Cake",e:"🎂"},
+  {id:16,n:"Cream Puff",u:"1 piece",p:50,c:"Others",e:"🧁"},
+  {id:17,n:"Chocolate Ball",u:"1 piece",p:50,c:"Others",e:"🍫"}
+];
+// ------------------------------------------------
+var cart = {}, cat = "Sab";
+var $ = function(i){return document.getElementById(i)};
+var rs = function(n){return "Rs " + n.toLocaleString("en-PK")};
+try{var s=localStorage.getItem("cart");if(s)cart=JSON.parse(s)||{}}catch(e){}
+function save(){try{localStorage.setItem("cart",JSON.stringify(cart))}catch(e){}}
+function set(id,d){var v=(cart[id]||0)+d;if(v<=0)delete cart[id];else cart[id]=v;save();render()}
+function items(){return PRODUCTS.filter(function(p){return cart[p.id]})}
+function total(){return items().reduce(function(a,p){return a+p.p*cart[p.id]},0)}
+function count(){return items().reduce(function(a,p){return a+cart[p.id]},0)}
+function qtyBox(id){return '<div class="qty"><button data-d="-1" data-id="'+id+'" aria-label="Kam karein">&minus;</button><b>'+cart[id]+'</b><button data-d="1" data-id="'+id+'" aria-label="Zyada karein">+</button></div>'}
+function render(){
+  document.title=STORE_NAME;$("sn").textContent=STORE_NAME;
+  var cats=["Sab"].concat(PRODUCTS.map(function(p){return p.c}).filter(function(c,i,a){return a.indexOf(c)===i}));
+  $("chips").innerHTML=cats.map(function(c){return '<button class="chip" aria-pressed="'+(c===cat)+'" data-c="'+c+'">'+c+'</button>'}).join("");
+  var q=$("q").value.trim().toLowerCase();
+  var list=PRODUCTS.filter(function(p){return (cat==="Sab"||p.c===cat)&&p.n.toLowerCase().indexOf(q)>-1});
+  $("grid").innerHTML=list.length?list.map(function(p){
+    return '<div class="card"><div class="emo" aria-hidden="true">'+p.e+'</div><div class="nm">'+p.n+'</div><div class="un">'+p.u+'</div><div class="pr">'+rs(p.p)+'</div>'+(cart[p.id]?qtyBox(p.id):'<button class="add" data-d="1" data-id="'+p.id+'">Cart mein daalein</button>')+'</div>'
+  }).join(""):'<p class="empty">Koi cheez nahi mili. Doosra naam try karein.</p>';
+  var n=count();$("cb").hidden=!n;$("cc").textContent="Cart dekhein ("+n+")";$("ct").textContent=rs(total());
+  $("lines").innerHTML=items().map(function(p){return '<div class="line"><div class="t"><div class="nm">'+p.n+'</div><div class="un">'+rs(p.p)+' &times; '+cart[p.id]+' = '+rs(p.p*cart[p.id])+'</div></div>'+qtyBox(p.id)+'</div>'}).join("");
+  $("tt").textContent=rs(total());
+  if(!n)$("sh").hidden=true;
+}
+document.addEventListener("click",function(e){
+  var t=e.target.closest("button");if(!t)return;
+  if(t.dataset.id)set(+t.dataset.id,+t.dataset.d);
+  else if(t.dataset.c){cat=t.dataset.c;render()}
+});
+$("q").addEventListener("input",render);
+$("cb").onclick=function(){$("sh").hidden=false};
+$("cl").onclick=function(){$("sh").hidden=true};
+$("sd").onclick=function(){
+  var nm=$("nm").value.trim(),ad=$("ad").value.trim();
+  if(!nm||!ad){$("er").textContent="Naam aur address likhein, phir order bhejein.";return}
+  $("er").textContent="";
+  var msg="Assalam o Alaikum! Mera order:\n\n"+items().map(function(p){return "• "+p.n+" ("+p.u+") x "+cart[p.id]+" = "+rs(p.p*cart[p.id])}).join("\n")+"\n\nTotal: "+rs(total())+"\nNaam: "+nm+"\nAddress: "+ad;
+  window.open("https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(msg),"_blank");
+};
+render();
+</script>
+</body>
+</html>
